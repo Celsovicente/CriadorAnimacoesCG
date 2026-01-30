@@ -1,13 +1,14 @@
 import javax.swing.*;
 import java.awt.*;
 import java.awt.event.*;
+import java.util.List;
 
-public class PainelTimeLine extends JPanel
+public class PainelTimeline extends JPanel
 {
     private Principal aplicacao;
     private int larguraFrame = 20;
-    
-    public PainelTimeLine(Principal aplicacao)
+
+    public PainelTimeline(Principal aplicacao)
     {
         this.aplicacao = aplicacao;
         setBackground(new Color(230, 230, 235));
@@ -26,10 +27,10 @@ public class PainelTimeLine extends JPanel
         });
     }
 
-    private void processarCliqueTimeLine(MouseEvent e)
+    public void processarCliqueTimeLine(MouseEvent e)
     {
         int frameClicado = e.getX() / larguraFrame;
-        int totalFrames = aplicacao.getTotalFrames();
+        int totalFrames = aplicacao.getTotalFrame();
 
         if(frameClicado >= 0 && frameClicado < totalFrames)
         {
@@ -44,8 +45,9 @@ public class PainelTimeLine extends JPanel
     }
 
     @Override
-    public void paint(Graphics a)
+    protected  void paintComponent(Graphics a)
     {
+        super.paintComponent(a);
         Graphics2D grafico = (Graphics2D) a;
 
         desenharEscalaTempo(grafico);
@@ -53,10 +55,10 @@ public class PainelTimeLine extends JPanel
         desenharIndicadorFrameAtual(grafico);
     }
 
-    private void desenharEscalaTempo(Graphics2D grafico)
+    public void desenharEscalaTempo(Graphics2D grafico)
     {
-        grafico.setColor(Color.Black);
-        int totalFrames = aplicacao.getTotalFrames();
+        grafico.setColor(Color.black);
+        int totalFrames = aplicacao.getTotalFrame();
 
         for(int i = 0; i < totalFrames; i++)
         {
@@ -75,33 +77,28 @@ public class PainelTimeLine extends JPanel
         }
     }
 
-    private void desenharKeyFrames(Graphics2D grafico)
-    {
-        java.util.List<Objeto> objeto = aplicacao.getObjeto();
-        //posição inicial para os keyframes, altura para os keyframes
-        int yBase = 50, alturaCamada;
+     private void desenharKeyFrames(Graphics2D grafico) 
+     {
+        List<Objeto> objetos = aplicacao.getObjetoCena();
+        int yBase = 50;
+        int alturaCamada = 20;
 
-        for(int i = 0; i < objeto.size(); i++)
-        {
-            Objeto obj = objeto.get(i);
+        for (int i = 0; i < objetos.size(); i++) {
+            Objeto obj = objetos.get(i);
             int y = yBase + i * alturaCamada;
 
-            //usando a cor do objeto para o keyframe
             grafico.setColor(obj.getCor());
 
-             for (int frame = 0; frame < aplicacao.getTotalFrames(); frame++) 
-             {
-                if (obj.temKeyFrameOrNot(frame)) 
-                {
+            for (int frame = 0; frame < aplicacao.getTotalFrame(); frame++) {
+                if (obj.temKeyFrame(frame)) {
                     int x = frame * larguraFrame;
-                    
-                    // Desenha um diamante para representar o keyframe
+
                     Polygon diamante = new Polygon();
-                    diamante.addPoint(x, y - 4); // Topo
-                    diamante.addPoint(x + 4, y); // Direita
-                    diamante.addPoint(x, y + 4); // Base
-                    diamante.addPoint(x - 4, y); // Esquerda
-                    
+                    diamante.addPoint(x, y - 4);
+                    diamante.addPoint(x + 4, y);
+                    diamante.addPoint(x, y + 4);
+                    diamante.addPoint(x - 4, y);
+
                     grafico.fill(diamante);
                     grafico.setColor(Color.BLACK);
                     grafico.draw(diamante);
@@ -109,9 +106,9 @@ public class PainelTimeLine extends JPanel
                 }
             }
         }
-    }   
+    }
 
-    private void desenharIndicadorFrameAtual(Graphics2D grafico)
+    private void desenharIndicadorFrameAtual(Graphics2D grafico) 
     {
         int frameAtual = aplicacao.getFrameAtual();
         int x = frameAtual * larguraFrame;
@@ -121,11 +118,9 @@ public class PainelTimeLine extends JPanel
         int[] yPoints = {0, 12, 12};
         grafico.fillPolygon(xPoints, yPoints, 3);
 
-        //linha vertical através de toda a timeline
         grafico.drawLine(x, 15, x, getHeight());
 
-        // número do frame atual na base
-        grafico.setColor(Color.BLACK);        
-        grafico.drawString("" +(frameAtual + 1), x - 5, getHeight() - 5);
+        grafico.setColor(Color.BLACK);
+        grafico.drawString("" + (frameAtual + 1), x - 5, getHeight() - 5);
     }
 }

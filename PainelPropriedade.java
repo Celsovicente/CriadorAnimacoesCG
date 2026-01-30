@@ -5,13 +5,15 @@ import javax.swing.event.*;
 
 public class PainelPropriedade extends JPanel
 {
+    private Principal aplicacao;
     private JLabel labelTitulo;
     private JSpinner spinnerX, spinnerY, spinnerRotacao, spinnerEscala , spinnerOpacidade;
     private JButton adicionarFrameBtn, duplicarFrameBtn;
     private JComboBox corJCB;
 
-    public PainelPropriedade()
+    public PainelPropriedade(Principal aplicacao)
     {
+
         setBackground(new Color(245, 245, 250));
         setPreferredSize(new Dimension(280, 600));
         setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
@@ -34,9 +36,12 @@ public class PainelPropriedade extends JPanel
         spinnerEscala = criarSpinner(100, 10, 500, 1, "%");
         spinnerOpacidade = criarSpinner(100, 0, 100, 1, "%");
 
-        String[] cor = {"Vermelho", "Azul", "Branco", "Cinza", "Castanho"};
+        String[] cor = {"Vermelho", "Azul", "Branco", "Cinza", "Castanho", "Personalizar"};
         corJCB = new JComboBox<>(cor);
         corJCB.setMaximumSize(new Dimension(250, 25));
+
+        adicionarFrameBtn = criarBotao("Adicionar KeyFrame", new Color(70, 130, 180));
+        duplicarFrameBtn = criarBotao("Duplicar KeyFrame", new Color(34, 139, 34));
     }
 
     // criando um spinner com modelo númerico e sufixo opcional
@@ -134,7 +139,7 @@ public class PainelPropriedade extends JPanel
 
         // listenner do seletor de cores
         corJCB.addActionListener(e ->{
-            Objeto objeto = aplicacao.getObejtoSelecionado();
+            Objeto objeto = aplicacao.getObjetoSelecionado();
             if(objeto != null)
             {
               String corSelecionada = (String) corJCB.getSelectedItem();
@@ -149,7 +154,7 @@ public class PainelPropriedade extends JPanel
         });
 
         adicionarFrameBtn.addActionListener(e ->{
-            Objeto objeto = aplicacao.getObejtoSelecionado();
+            Objeto objeto = aplicacao.getObjetoSelecionado();
 
             if(objeto != null)
             {
@@ -163,35 +168,46 @@ public class PainelPropriedade extends JPanel
             Objeto objeto = aplicacao.getObjetoSelecionado();
             if (objeto != null) 
             {
-                objeto.adicionarKeyframe(aplicacao.getFrameAtual());
+                objeto.adicionarKeyFrame(aplicacao.getFrameAtual());
                 JOptionPane.showMessageDialog(this, "Propriedades salvas como keyframe no frame " + 
                 (aplicacao.getFrameAtual() + 1), "Keyframe Duplicado", JOptionPane.INFORMATION_MESSAGE);
             }
         });
-
     }
 
-    private Color converterTextoParaCor(String texto)
+    private Color converterTextoParaCor(String texto) 
     {
-        switch (texto) {
-            case "Vermelho": return Color.RED;  
-            case "Azul": return Color.BLUE;
-            case "Branco": return Color.white;
-            case "Cinza": return Color.gray;
-            case "Castanho": return Color.magenta;
-            case "Preto": return Color.BLACK;
-            case "Verde": return Color.green;
-            case "Amarelo": return Color.yellow;
-            case "Laranja": return Color.ORANGE;
-            case "Lilas": return new Color(128, 0, 128);
-            case "Personalizar": 
-            Color corPersonalizada = JColorChooser.showDialog(this, "Escolher cor", Color.white);
-            return corPersonalizada != null ? corPersonalizada : Color.WHITE;
-            default: return Color.BLACK;
+        switch (texto) 
+        {
+            case "Vermelho":
+                return Color.RED;
+            case "Azul":
+                return Color.BLUE;
+            case "Branco":
+                return Color.WHITE;
+            case "Cinza":
+                return Color.GRAY;
+            case "Castanho":
+                return Color.MAGENTA;
+            case "Preto":
+                return Color.BLACK;
+            case "Verde":
+                return Color.GREEN;
+            case "Amarelo":
+                return Color.YELLOW;
+            case "Laranja":
+                return Color.ORANGE;
+            case "Lilas":
+                return new Color(128, 0, 128);
+            case "Personalizar":
+                Color corPersonalizada = JColorChooser.showDialog(this, "Escolher cor", Color.WHITE);
+                return corPersonalizada != null ? corPersonalizada : Color.WHITE;
+            default:
+                return Color.BLACK;
         }
-    }
+     }
 
-    private void atualizarPropriedadeDoObjeto()
+    public void atualizarPropriedadeDoObjeto()
     {
         Objeto objeto = aplicacao.getObjetoSelecionado();
         if (objeto != null) 
@@ -207,7 +223,7 @@ public class PainelPropriedade extends JPanel
         }
     }
 
-    private void atualizarPropriedades(Objeto objeto)
+    public void atualizarPropriedades(Objeto objeto)
     {
         if(objeto == null)
         {
@@ -226,7 +242,7 @@ public class PainelPropriedade extends JPanel
         }
     }
 
-    private void habilitarControles()
+    public void habilitarControles()
     {
         spinnerX.setEnabled(true);
         spinnerY.setEnabled(true);
